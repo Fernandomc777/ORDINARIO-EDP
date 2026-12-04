@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto Ordinario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a lab bench where each program is switched on and used
+   IDEA a lab poster with six experiment stations; pick one and run it
+   PICTURE the running program itself, plus a live drawing of its data structure
+   COLOUR oxford blue band, white panels, magenta for what changed; per-program accents only inside drawings
+   TYPE Red Hat Display + Red Hat Text, Red Hat Mono for data
+   LAYOUT blue band with title and six station cards; below, the chosen program: controls left, structure right; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f8,#070f26);--panel:light-dark(#ffffff,#0f1b3d);--ink:light-dark(#0e1630,#e6ebf7);--soft:light-dark(#4b5675,#a9b4d0);--line:light-dark(#d5dbea,#26345e);--band:#0b1f4b;--accent:#e0115f;--acc2:light-dark(#1d4ed8,#7aa2ff);--field:light-dark(#f6f8fc,#0a1531);--ok:light-dark(#0f7b45,#4ade80);--warn:light-dark(#b45309,#fbbf24);--bad:light-dark(#c81e1e,#f87171)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+button,input,select{font:inherit}
+.mono{font-family:"Red Hat Mono",ui-monospace,monospace}
+.top{background:var(--band);color:#fff;padding:28px max(4vw,16px) 0}
+.top .in{max-width:1240px;margin:0 auto}
+.brand{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 32px}
+.brand h1{font-size:clamp(32px,4.4vw,48px)}
+.brand p{margin:6px 0 0;color:#c7d2ef;max-width:62ch}
+.team{color:#c7d2ef;font-size:14px;text-align:right}
+.team b{color:#fff;font-weight:600}
+.menu{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:22px}
+.menu a{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:12px 14px 14px;border-radius:12px 12px 0 0;background:#13306e;color:#fff;text-decoration:none;border:1px solid #23458f;border-bottom:0;transition:background .15s}
+.menu a:hover{background:#1a3d86}
+.menu a[aria-current=page]{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.menu svg{grid-row:span 2;width:34px;height:34px}
+.menu b{font-family:"Red Hat Display";font-size:16px;line-height:1.15}
+.menu small{color:#aebde3;font-size:13px}
+.menu a[aria-current=page] small{color:var(--soft)}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+.vh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:16px}
+.vh h2{font-size:clamp(28px,3.4vw,40px)}
+.vh p{margin:0;color:var(--soft)}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:600;font-size:14px}
+.view{display:none}
+.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.view.on{animation:none}}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+.grid.wide{grid-template-columns:minmax(0,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{font-size:18px;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:10px}
+label{font-weight:600;font-size:15px}
+input[type=text],input[type=number],select{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font-size:16px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--acc2)}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.blue{background:#2563eb;border-color:#2563eb;color:#fff}
+.btn.green{background:#16a34a;border-color:#16a34a;color:#fff}
+.btn.violet{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.note{font-size:14px;color:var(--soft);margin:8px 0 0}
+.big{font-family:"Red Hat Display";font-weight:800;font-size:clamp(28px,4vw,40px);color:var(--accent);line-height:1}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-variant-numeric:tabular-nums}
+.kv dt{color:var(--soft)}
+.kv dd{margin:0;font-weight:600;text-align:right;white-space:nowrap}
+.log{background:#0d1530;color:#dbe4ff;border-radius:10px;padding:10px 12px;font:13px/1.5 "Red Hat Mono",monospace;height:180px;overflow:auto;white-space:pre-wrap;margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:14px;color:var(--soft);font-weight:600}
+td.n,th.n{text-align:right}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:color-mix(in srgb,var(--acc2) 8%,transparent)}
+tbody tr.sel{background:color-mix(in srgb,var(--acc2) 20%,transparent)}
+.status{margin-top:12px;padding:8px 12px;border-radius:8px;background:var(--field);border:1px solid var(--line);font-size:14px}
+.cells{display:flex;flex-wrap:wrap;gap:6px}
+.cell{border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--field);text-align:center;font:13px/1.35 "Red Hat Mono",monospace}
+.cell i{display:block;font-style:normal;color:var(--soft);font-size:12px}
+.fig{position:relative}
+svg text{font-family:"Red Hat Text",sans-serif}
+.queue{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:28px 0 30px;position:relative}
+.qc{position:relative;aspect-ratio:1/.9;border:2px solid #374151;border-radius:10px;display:grid;place-items:center;font-family:"Red Hat Display";font-weight:800;font-size:clamp(14px,2.2vw,22px);color:#111827;background:#f9fafb}
+.qc.free{color:#9ca3af}
+.qc small{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font:12px "Red Hat Text";color:var(--soft);font-weight:400}
+.qc .mk{position:absolute;left:-4px;right:-4px;text-align:center;font:600 12px "Red Hat Text"}
+.qc .fr{top:-22px;color:var(--ok)}
+.qc .fi{bottom:-42px;color:var(--acc2)}
+.stacks{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.stack h4{margin:0 0 8px;font-size:15px}
+.slots{display:flex;flex-direction:column-reverse;gap:6px}
+.slot{min-height:40px;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;font:13px "Red Hat Mono",monospace;overflow-wrap:anywhere;color:var(--soft)}
+.slot.full{border-style:solid;background:var(--field);color:var(--ink)}
+.slot.top{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+.where{font-weight:700;color:var(--acc2);overflow-wrap:anywhere}
+.treebox{overflow:auto;border:1px solid var(--line);border-radius:10px;background:light-dark(#fff,#0a1531);min-height:320px;max-height:520px}
+.form{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center}
+.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.matrix td,.matrix th{text-align:center;padding:6px 6px;font-size:14px}
+.matrix .d{color:var(--soft)}
+.matrix .r{background:#fdba74;color:#111}
+.res pre{margin:0;font:13px/1.5 "Red Hat Mono",monospace;white-space:pre-wrap;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:160px;overflow-x:auto}
+.state{display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;font-size:14px;background:var(--field)}
+.state.ok{color:var(--ok)}
+.state.bad{color:var(--bad)}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(5,10,30,.45);display:none;place-items:center;padding:16px;z-index:9}
+.modal.on{display:grid}
+.dlg{background:var(--panel);color:var(--ink);border-radius:14px;max-width:440px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:hidden}
+.dlg header{display:flex;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:700}
+.dlg .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.dlg .body{padding:16px 18px;white-space:pre-wrap;font-size:15px}
+.dlg .body pre{font:14px/1.5 "Red Hat Mono",monospace;margin:0;white-space:pre-wrap}
+.dlg footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;background:var(--field)}
+.foot{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px;color:var(--soft);font-size:14px}
+@media(max-width:980px){.menu{grid-template-columns:repeat(3,minmax(0,1fr))}.menu a{border-radius:12px;border-bottom:1px solid #23458f}.menu{padding-bottom:18px}.menu a[aria-current=page]{border-color:#fff}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}.team{text-align:left}.ops{grid-template-columns:minmax(0,1fr)}.stacks{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 5px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand">
+    <div><h1>Proyecto Ordinario</h1>
+    <p>Estructuras de Datos y Algoritmos. Elige un programa en el menú y úsalo aquí mismo: cada uno muestra su estructura de datos cambiando en vivo.</p></div>
+    <div class="team"><b>Equipo</b><br>Dylan Yeshua Herrera Verde · Antonio Julian Perdomo Peralta<br>Andrés Elías May Sánchez · Jonatan Fernando Mendoza Carrasco</div>
+  </div>
+  <nav class="menu" id="menu" aria-label="Programas"></nav>
+</div></header>
+
+<main>
+<!-- ============ 1. RESISTENCIAS ============ -->
+<section class="view" id="v-resistencias">
+  <div class="vh"><h2>Resistencia eléctrica</h2><p><span class="chip">Arreglos</span> resistencia_electrica.py</p></div>
+  <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-rt="col" id="rt-col">Colores de resistencia</button><button role="tab" aria-selected="false" data-rt="sp" id="rt-sp">Serie y paralelo</button></div>
+  <div class="grid" id="r-col">
+    <div class="card">
+      <h3>Valor de la resistencia</h3>
+      <div class="row"><input type="text" id="r-val" value="4700" inputmode="numeric" aria-label="Valor en ohmios"><button class="btn pri" id="r-calc">Calcular colores</button></div>
+      <p class="note">De 10 Ω a 1,000,000,000 Ω, con dos cifras y ceros (ej. 160, 4700, 5800).</p>
+      <div class="fig"><svg id="r-svg" viewBox="0 0 560 170" role="img" aria-label="Resistencia con sus bandas de color"></svg></div>
+      <dl class="kv" id="r-bands"></dl>
+    </div>
+    <div class="card">
+      <h3>Arreglos que usa el cálculo</h3>
+      <p class="note">digitos = arreglo con un lugar por dígito</p><div class="cells" id="r-dig"></div>
+      <p class="note">COLORES[10]: el índice es el dígito (resaltados los que se usan)</p><div class="cells" id="r-colores"></div>
+      <p class="note">bandas[3] = [COLORES[1.er dígito], COLORES[2.º dígito], COLORES[ceros]]</p><div class="cells" id="r-bandarr"></div>
+    </div>
+  </div>
+  <div class="grid" id="r-sp" hidden>
+    <div class="card">
+      <h3>Cantidad de resistencias a generar (n)</h3>
+      <div class="row"><input type="number" id="r-n" value="10" min="1" aria-label="Cantidad n"><button class="btn pri" id="r-gen">Generar y calcular</button></div>
+      <p class="note">Cada valor sale de la serie comercial E24 por ×1, ×10 o ×100, de 10 Ω a 1000 Ω.</p>
+      <dl class="kv" style="margin-top:12px" id="r-tot"></dl>
+      <p class="big" id="r-rtp" style="margin-top:10px">—</p><p class="note">Rtp (paralelo) = 1 / (1/R1 + … + 1/Rn)</p>
+    </div>
+    <div class="card"><h3>resistencias = [0] * n</h3><div class="cells" id="r-arr" style="max-height:360px;overflow:auto"></div></div>
+  </div>
+</section>
+
+<!-- ============ 2. CARRITO ============ -->
+<section class="view" id="v-carrito">
+  <div class="vh"><h2>Carrito de compras</h2><p><span class="chip">Listas</span> carrito_de_compras_gui.py</p></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Catálogo de productos</h3>
+      <div class="row" role="radiogroup" aria-label="Buscar por"><label><input type="radio" name="c-modo" value="id"> ID</label><label><input type="radio" name="c-modo" value="nombre" checked> Nombre</label><input type="text" id="c-q" style="flex:1" aria-label="Texto a buscar" placeholder="Ej. Tec"><button class="btn" id="c-buscar">Buscar</button></div>
+      <div class="scroll" style="margin-top:10px"><table><thead><tr><th class="n">ID</th><th>Producto</th><th>Categoría</th><th class="n">Precio</th></tr></thead><tbody id="c-cat"></tbody></table></div>
+      <div class="row" style="margin-top:12px"><label for="c-cant">Cantidad:</label><input type="number" id="c-cant" value="1" min="1" max="999" style="width:96px"><button class="btn pri" id="c-add">Agregar al carrito</button></div>
+      <p class="note">Doble clic en un producto también lo agrega.</p>
+    </div>
+    <div class="card">
+      <h3>Carrito</h3>
+      <div class="scroll"><table><thead><tr><th class="n">ID</th><th>Producto</th><th class="n">Precio</th><th class="n">Cant.</th><th class="n">Subtotal</th></tr></thead><tbody id="c-car"></tbody></table></div>
+      <p class="big" id="c-total" style="text-align:right;margin:12px 0">TOTAL: $0.00</p>
+      <div class="ops"><button class="btn" id="c-mod">Modificar cantidad</button><button class="btn" id="c-del">Eliminar seleccionado</button><button class="btn" id="c-delnom">Eliminar por nombre</button><button class="btn" id="c-vac">Vaciar carrito</button></div>
+      <button class="btn pri" id="c-fin" style="width:100%;margin-top:8px">Finalizar compra</button>
+      <p class="note">_items: list[ItemCarrito]</p><div class="cells" id="c-items"></div>
+    </div>
+  </div>
+  <div class="status" id="c-status">Bienvenido.</div>
+</section>
+
+<!-- ============ 3. NAVEGADOR ============ -->
+<section class="view" id="v-navegador">
+  <div class="vh"><h2>Navegador web</h2><p><span class="chip">Pilas</span> navegador_web.py</p></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Navegador Web - Pilas</h3>
+      <div class="row"><label for="n-url">URL:</label><input type="text" id="n-url" value="https://" style="flex:1"><button class="btn green" id="n-vis">Visitar</button></div>
+      <div class="row"><button class="btn" id="n-back">Atrás</button><button class="btn" id="n-fwd">Adelante</button></div>
+      <div class="status"><div>estas en: <span class="where" id="n-act"></span></div><div class="mono" id="n-atr" style="font-size:13px;overflow-wrap:anywhere"></div><div class="mono" id="n-ade" style="font-size:13px;overflow-wrap:anywhere"></div></div>
+      <p class="note">Cada pila admite como máximo 4 páginas (CAPACIDAD_MAXIMA).</p>
+    </div>
+    <div class="card">
+      <h3>Las dos pilas (LIFO): el tope está arriba</h3>
+      <div class="stacks"><div class="stack"><h4>pila_atras</h4><div class="slots" id="n-satr"></div></div><div class="stack"><h4>pila_adelante</h4><div class="slots" id="n-sade"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. COLA ============ -->
+<section class="view" id="v-cola">
+  <div class="vh"><h2>Cola de impresión</h2><p><span class="chip">Colas</span> cola_impresion.py</p></div>
+  <div class="card">
+    <h3 id="q-cont" style="text-align:center"></h3>
+    <div class="queue" id="q-cells"></div>
+    <div class="row" style="justify-content:center;margin-top:30px"><button class="btn blue" id="q-add">1. Agregar trabajo</button><button class="btn green" id="q-pr">2. Imprimir documento</button><button class="btn violet" id="q-show">3. Mostrar cola</button><button class="btn" id="q-reset">Reiniciar</button></div>
+  </div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card"><h3>Orden de atención (el primero se imprime primero)</h3><p class="mono" id="q-orden" style="margin:0"></p><p class="note">final = (frente + cantidad) % 6: al pasar del índice 5 vuelve al 0.</p></div>
+    <div class="card"><h3>Registro</h3><pre class="log" id="q-log"></pre></div>
+  </div>
+</section>
+
+<!-- ============ 5. ÁRBOL ============ -->
+<section class="view" id="v-arbol">
+  <div class="vh"><h2>Sistema de archivos</h2><p><span class="chip">Árbol binario de búsqueda</span> sistema_archivos_gui.py</p></div>
+  <div class="grid" style="grid-template-columns:minmax(0,320px) minmax(0,1fr)">
+    <div class="card">
+      <h3>Elemento</h3>
+      <div class="form"><label for="a-nom">Nombre</label><input type="text" id="a-nom"><label for="a-ext">Extensión</label><input type="text" id="a-ext"><label for="a-tam">Tamaño (bytes)</label><input type="text" id="a-tam" value="0"></div>
+      <p class="note">Extensión y tamaño solo aplican a archivos.</p>
+      <div class="ops"><button class="btn" id="a-dir">Crear directorio</button><button class="btn" id="a-arch">Insertar archivo</button><button class="btn" id="a-bus">Buscar por nombre</button><button class="btn" id="a-info">Mostrar información</button><button class="btn" id="a-del">Eliminar elemento</button><button class="btn" id="a-val">Validar reglas</button><button class="btn" data-rec="inorden">Inorden</button><button class="btn" data-rec="preorden">Preorden</button><button class="btn" data-rec="postorden">Postorden</button><button class="btn" id="a-new">Nueva raíz</button></div>
+    </div>
+    <div>
+      <div class="card"><h3>Estructura del árbol (clic en un nodo para seleccionarlo)</h3><div class="treebox"><svg id="a-svg" role="img" aria-label="Árbol binario de búsqueda"></svg></div>
+      <div class="row note"><span style="display:inline-block;width:14px;height:14px;background:#9FD3F5;border:1px solid #333"></span>Directorio <span style="display:inline-block;width:14px;height:14px;background:#F8C9A8;border:1px solid #333"></span>Archivo <span style="display:inline-block;width:14px;height:14px;background:#FFE066;border:1px solid #333"></span>Resaltado</div></div>
+      <div class="card" style="margin-top:16px"><h3>Salida</h3><pre class="log" id="a-log"></pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. RUTA MÁGICA ============ -->
+<section class="view" id="v-ruta">
+  <div class="vh"><h2>Ruta Mágica</h2><p><span class="chip">Grafos + Dijkstra</span> ruta_magica.py + pueblos_chiapas.txt</p></div>
+  <div class="grid">
+    <div class="card"><h3>Datos de entrada: grafo ponderado no dirigido</h3><div class="fig"><svg id="g-svg" viewBox="0 0 400 330" role="img" aria-label="Mapa de Pueblos Mágicos de Chiapas"></svg></div><p class="note">Círculo = Pueblo Mágico · línea = carretera · número = km</p></div>
+    <div class="card">
+      <h3>Selección</h3>
+      <div class="form"><label for="g-o">Origen</label><select id="g-o"></select><label for="g-d">Destino</label><select id="g-d"></select><span>Algoritmo</span><b>Dijkstra</b></div>
+      <div class="row" style="margin-top:12px"><button class="btn pri" id="g-calc">Calcular ruta más corta</button><button class="btn" id="g-new">Consultar otra ruta</button></div>
+      <div class="res" style="margin-top:14px"><span class="state" id="g-state">Seleccione origen y destino</span><p class="big" id="g-dist" style="margin:10px 0">— km</p><pre id="g-res"></pre></div>
+    </div>
+  </div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card"><h3>Matriz de adyacencia (km)</h3><div class="scroll"><table class="matrix" id="g-mat"></table></div>
+      <details><summary>pueblos_chiapas.txt</summary><pre class="log" id="g-txt" style="height:auto"></pre></details></div>
+    <div class="card"><h3>Pasos del algoritmo</h3><pre class="log" id="g-pasos" style="height:260px"></pre></div>
+  </div>
+</section>
+</main>
+<p class="foot">Versión web de los seis programas: la misma lógica, reglas, datos y mensajes que los archivos de Python (tkinter), traducida a JavaScript para que corra en el navegador.</p>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-t"><div class="dlg"><header><span class="ic" id="m-ic">i</span><span id="m-t"></span></header><div class="body" id="m-b"></div><footer id="m-f"></footer></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-US');
+const g=x=>String(+Number(x).toPrecision(6));            // como {x:g} de Python
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));   // random.randint
+
+/* ---------- ventanas de aviso (en lugar de messagebox / simpledialog) ---------- */
+const ICON={info:['i','#2563eb'],warn:['!','#d97706'],error:['×','#dc2626'],ask:['?','#2563eb']};
+function dialog({title,msg,kind='info',input=null,pre=false}){
+  return new Promise(res=>{
+    const m=$('#modal'),[ch,co]=ICON[kind]||ICON.info;
+    $('#m-ic').textContent=ch;$('#m-ic').style.background=co;$('#m-t').textContent=title;
+    $('#m-b').innerHTML=(pre?'<pre>'+esc(msg)+'</pre>':esc(msg))+(input!==null?'<input type="text" id="m-in" style="width:100%;margin-top:10px">':'');
+    const f=$('#m-f');
+    f.innerHTML=(kind==='ask'?'<button class="btn" data-v="0">No</button><button class="btn pri" data-v="1">Sí</button>':input!==null?'<button class="btn" data-v="0">Cancelar</button><button class="btn pri" data-v="1">Aceptar</button>':'<button class="btn pri" data-v="1">Aceptar</button>');
+    m.classList.add('on');const inp=$('#m-in');if(inp){inp.value=input;inp.focus();inp.select()}else f.lastChild.focus();
+    const close=v=>{m.classList.remove('on');document.removeEventListener('keydown',kd);res(input!==null?(v?$('#m-in').value:null):kind==='ask'?!!v:true)};
+    const kd=e=>{if(e.key==='Escape')close(0);if(e.key==='Enter')close(1)};
+    document.addEventListener('keydown',kd);
+    f.querySelectorAll('button').forEach(b=>b.onclick=()=>close(+b.dataset.v));
+  });
+}
+
+/* ---------- menú ---------- */
+const ICONS={
+ resistencias:'<rect x="9" y="12" width="16" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 17h7M25 17h7" stroke="currentColor" stroke-width="2"/><path d="M13 12v10M17 12v10M21 12v10" stroke="#e0115f" stroke-width="2"/>',
+ carrito:'<path d="M3 6h5l3 16h15l3-11H10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="13" cy="27" r="2" fill="#e0115f"/><circle cx="24" cy="27" r="2" fill="#e0115f"/>',
+ navegador:'<rect x="3" y="6" width="28" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h28" stroke="currentColor" stroke-width="2"/><path d="M12 20l-4-2.5 4-2.5M22 20l4-2.5-4-2.5" fill="none" stroke="#e0115f" stroke-width="2"/>',
+ cola:'<rect x="2" y="13" width="8" height="8" rx="1.5" fill="#e0115f"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="24" y="13" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 9h22l-3-3" fill="none" stroke="currentColor" stroke-width="2"/>',
+ arbol:'<circle cx="17" cy="7" r="4" fill="#e0115f"/><circle cx="8" cy="26" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="26" cy="26" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 10l-5 12M19 10l5 12" stroke="currentColor" stroke-width="2"/>',
+ ruta:'<circle cx="6" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="28" cy="10" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="27" r="3.5" fill="#e0115f"/><path d="M9 9.5l15.5.5M8 11l6.5 13M26 13l-8 11" stroke="currentColor" stroke-width="2"/>'};
+const PROGS=[['resistencias','Resistencia eléctrica','Arreglos'],['carrito','Carrito de compras','Listas'],['navegador','Navegador web','Pilas'],['cola','Cola de impresión','Colas'],['arbol','Sistema de archivos','Árboles'],['ruta','Ruta Mágica','Grafos']];
+$('#menu').innerHTML=PROGS.map(([id,n,e],i)=>`<a href="#${id}" data-v="${id}"><svg viewBox="0 0 34 34" aria-hidden="true">${ICONS[id]}</svg><b>${i+1}. ${n}</b><small>${e}</small></a>`).join('');
+function route(){const h=location.hash.slice(1),id=PROGS.some(p=>p[0]===h)?h:'resistencias';
+  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+id));
+  $$('#menu a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===id)&&a.setAttribute('aria-current','page'));}
+window.addEventListener('hashchange',route);
+
+/* =================== 1. RESISTENCIAS (arreglos) =================== */
+const COLORES=[['Negro','#000000'],['Marrón','#8B4513'],['Rojo','#FF0000'],['Naranja','#FFA500'],['Amarillo','#FFD700'],['Verde','#008000'],['Azul','#0000FF'],['Violeta','#8A2BE2'],['Gris','#808080'],['Blanco','#FFFFFF']];
+const SERIE_E24=[10,11,12,13,15,16,18,20,22,24,27,30,33,36,39,43,47,51,56,62,68,75,82,91];
+const digitos=v=>{const t=String(v),d=new Array(t.length).fill(0);for(let i=0;i<t.length;i++)d[i]=+t[i];return d};
+const esValorReal=v=>{const d=digitos(v);for(let i=2;i<d.length;i++)if(d[i]!==0)return false;return true};
+const bandasDe=v=>{const d=digitos(v),b=new Array(3);b[0]=COLORES[d[0]];b[1]=COLORES[d[1]];b[2]=COLORES[d.length-2];return b};
+function dibujarResistencia(b){
+  let s='<line x1="20" y1="80" x2="130" y2="80" stroke="#888" stroke-width="4"/><line x1="430" y1="80" x2="540" y2="80" stroke="#888" stroke-width="4"/><rect x="130" y="40" width="300" height="80" rx="18" fill="#E8C79A" stroke="#A67C52" stroke-width="2"/>';
+  if(b)[190,250,310].forEach((x,i)=>{s+=`<rect x="${x}" y="40" width="20" height="80" fill="${b[i][1]}" stroke="${b[i][0]==='Blanco'?'#999':'none'}"/><text x="${x+10}" y="140" font-size="13" text-anchor="middle" fill="currentColor">${b[i][0]}</text>`});
+  $('#r-svg').innerHTML=s;
+}
+async function calcularColores(){
+  const t=$('#r-val').value.trim();
+  if(!/^\d+$/.test(t))return dialog({title:'Valor inválido',msg:'Ingresa un número entero positivo en ohmios.',kind:'error'});
+  const v=+t;
+  if(v<10||v>1e9)return dialog({title:'Error',msg:'El valor debe estar entre 10 Ω y 1,000,000,000 Ω.',kind:'error'});
+  if(!esValorReal(v))return dialog({title:'Error',msg:'Ese valor no existe como resistencia de 3 bandas.\nSolo puede tener dos cifras significativas seguidas de ceros (por ejemplo 160, 4700 o 5800).',kind:'error'});
+  const b=bandasDe(v),d=digitos(v);dibujarResistencia(b);
+  $('#r-bands').innerHTML=`<dt>Primera banda</dt><dd>${b[0][0]}</dd><dt>Segunda banda</dt><dd>${b[1][0]}</dd><dt>Multiplicador</dt><dd>${b[2][0]} (×10^${d.length-2})</dd>`;
+  $('#r-dig').innerHTML=d.map((x,i)=>`<span class="cell" style="${i<2?'border-color:var(--accent)':''}"><i>[${i}]</i>${x}</span>`).join('');
+  const used=new Set([d[0],d[1],d.length-2]);
+  $('#r-colores').innerHTML=COLORES.map((c,i)=>`<span class="cell" style="${used.has(i)?'border-color:var(--accent);border-width:2px':'opacity:.55'}"><i>[${i}]</i><span style="display:inline-block;width:12px;height:12px;background:${c[1]};border:1px solid #999;vertical-align:-1px"></span> ${c[0]}</span>`).join('');
+  $('#r-bandarr').innerHTML=b.map((c,i)=>`<span class="cell"><i>[${i}]</i>${c[0]}</span>`).join('');
+}
+async function generar(){
+  const t=String($('#r-n').value).trim();
+  if(!/^\d+$/.test(t)||+t<=0)return dialog({title:'Valor inválido',msg:'Ingresa un número entero positivo para n.',kind:'error'});
+  const n=+t,arr=new Array(n).fill(0);
+  for(let i=0;i<n;i++){let v=1001;while(v>1000)v=SERIE_E24[rnd(0,23)]*10**rnd(0,2);arr[i]=v}
+  let s=0,inv=0;for(let i=0;i<n;i++){s+=arr[i];inv+=1/arr[i]}
+  $('#r-tot').innerHTML=`<dt>Rts (serie)</dt><dd>${fmt(s)} Ω</dd><dt>Σ 1/Ri</dt><dd>${inv.toFixed(10)}</dd>`;
+  $('#r-rtp').textContent=(1/inv).toLocaleString('en-US',{minimumFractionDigits:4,maximumFractionDigits:4})+' Ω';
+  $('#r-arr').innerHTML=arr.slice(0,500).map((v,i)=>{const b=bandasDe(v);return `<span class="cell"><i>[${i}] R${i+1}</i>${fmt(v)} Ω<br>${b.map(c=>`<span title="${c[0]}" style="display:inline-block;width:9px;height:12px;background:${c[1]};border:1px solid #999"></span>`).join('')}</span>`}).join('')+(n>500?`<p class="note">Se muestran 500 de ${fmt(n)} elementos; los totales usan todos.</p>`:'');
+}
+$('#r-calc').onclick=calcularColores;$('#r-val').onkeydown=e=>{if(e.key==='Enter')calcularColores()};
+$('#r-gen').onclick=generar;
+$$('[data-rt]').forEach(b=>b.onclick=()=>{$$('[data-rt]').forEach(x=>x.setAttribute('aria-selected',x===b));$('#r-col').hidden=b.dataset.rt!=='col';$('#r-sp').hidden=b.dataset.rt!=='sp'});
+
+/* =================== 2. CARRITO (listas) =================== */
+const catalogo=[[1,'Teclado','Accesorios',450],[2,'Mouse','Accesorios',250],[3,'Monitor','Electronica',3200],[4,'Audifonos','Audio',800],[5,'Memoria USB','Almacenamiento',180]].map(([id,nombre,categoria,precio])=>({id,nombre,categoria,precio}));
+let items=[],selCat=null,selCar=null;
+const money=n=>'$'+n.toFixed(2);
+const estado=t=>$('#c-status').textContent=t;
+const total=()=>items.reduce((a,i)=>a+i.producto.precio*i.cantidad,0);
+function pintarCatalogo(){$('#c-cat').innerHTML=catalogo.map(p=>`<tr data-id="${p.id}" class="${p.id===selCat?'sel':''}"><td class="n">${p.id}</td><td>${p.nombre}</td><td>${p.categoria}</td><td class="n">${money(p.precio)}</td></tr>`).join('')}
+function refrescarCarrito(){
+  if(!items.some(i=>i.producto.id===selCar))selCar=null;
+  $('#c-car').innerHTML=items.length?items.map(i=>`<tr data-id="${i.producto.id}" class="${i.producto.id===selCar?'sel':''}"><td class="n">${i.producto.id}</td><td>${i.producto.nombre}</td><td class="n">${money(i.producto.precio)}</td><td class="n">${i.cantidad}</td><td class="n">${money(i.producto.precio*i.cantidad)}</td></tr>`).join(''):'<tr><td colspan="5" style="color:var(--soft);cursor:default">El carrito está vacío.</td></tr>';
+  $('#c-total').textContent='TOTAL: '+money(total());
+  $('#c-items').innerHTML=items.length?items.map((i,k)=>`<span class="cell"><i>[${k}]</i>${i.producto.nombre} ×${i.cantidad}</span>`).join(''):'<span class="cell">[ ] vacía</span>';
+}
+$('#c-cat').onclick=e=>{const r=e.target.closest('tr');if(r){selCat=+r.dataset.id;pintarCatalogo()}};
+$('#c-cat').ondblclick=e=>{const r=e.target.closest('tr');if(r){selCat=+r.dataset.id;pintarCatalogo();agregar()}};
+$('#c-car').onclick=e=>{const r=e.target.closest('tr[data-id]');if(r){selCar=+r.dataset.id;refrescarCarrito()}};
+async function buscar(){
+  const t=$('#c-q').value.trim();
+  if(!t)return dialog({title:'Buscar',msg:'Escribe un ID o un nombre para buscar.'});
+  let p;
+  if($('input[name=c-modo]:checked').value==='id'){if(!/^-?\d+$/.test(t))return dialog({title:'Error',msg:'Por favor ingresa un número válido.',kind:'error'});p=catalogo.find(x=>x.id===+t)}
+  else p=catalogo.find(x=>x.nombre.toLowerCase().includes(t.toLowerCase()));
+  if(!p){estado('Producto no encontrado.');return dialog({title:'Buscar',msg:'Producto no encontrado.'})}
+  selCat=p.id;pintarCatalogo();estado(`Producto encontrado: ${p.nombre} (${money(p.precio)})`);
+}
+async function leerCantidad(){const t=String($('#c-cant').value).trim();if(!/^-?\d+$/.test(t)){await dialog({title:'Error',msg:'Por favor ingresa un número válido.',kind:'error'});return null}
+  if(+t<=0){await dialog({title:'Cantidad inválida',msg:'La cantidad debe ser mayor a 0.',kind:'warn'});return null}return +t}
+async function agregar(){
+  if(selCat===null)return dialog({title:'Agregar',msg:'Selecciona un producto del catálogo.'});
+  const c=await leerCantidad();if(c===null)return;
+  const p=catalogo.find(x=>x.id===selCat),ex=items.find(i=>i.producto.id===p.id);
+  if(ex)ex.cantidad+=c;else items.push({producto:p,cantidad:c});
+  refrescarCarrito();estado(`¡${c} x ${p.nombre} agregado al carrito!`);
+}
+async function modificar(){
+  if(!items.length)return dialog({title:'Modificar',msg:'El carrito está vacío, no hay nada que modificar.'});
+  if(selCar===null)return dialog({title:'Modificar',msg:'Selecciona un producto del carrito.'});
+  const v=await dialog({title:'Modificar cantidad',msg:'Nueva cantidad:',input:''});if(v===null)return;
+  if(!/^\s*-?\d+\s*$/.test(v))return dialog({title:'Error',msg:'Por favor ingresa un número válido.',kind:'error'});
+  if(+v<=0)return dialog({title:'Cantidad inválida',msg:'La cantidad debe ser mayor a 0.\n(Usa Eliminar si quieres quitarlo)',kind:'warn'});
+  items.find(i=>i.producto.id===selCar).cantidad=+v;refrescarCarrito();estado('¡Cantidad actualizada!');
+}
+async function eliminarSel(){
+  if(!items.length)return dialog({title:'Eliminar',msg:'El carrito está vacío, no hay nada que eliminar.'});
+  if(selCar===null)return dialog({title:'Eliminar',msg:'Selecciona un producto del carrito.'});
+  items=items.filter(i=>i.producto.id!==selCar);refrescarCarrito();estado('¡Producto eliminado del carrito!');
+}
+async function eliminarNombre(){
+  if(!items.length)return dialog({title:'Eliminar',msg:'El carrito está vacío, no hay nada que eliminar.'});
+  const n=await dialog({title:'Eliminar por nombre',msg:'Nombre del producto a eliminar:',input:''});if(!n||!n.trim())return;
+  const k=items.findIndex(i=>i.producto.nombre.toLowerCase().includes(n.trim().toLowerCase()));
+  if(k<0)return dialog({title:'Eliminar',msg:'Ese producto no está en el carrito.'});
+  items.splice(k,1);refrescarCarrito();estado('¡Producto eliminado del carrito!');
+}
+async function vaciar(){
+  if(!items.length)return dialog({title:'Vaciar',msg:'El carrito ya está vacío.'});
+  if(await dialog({title:'Vaciar carrito',msg:'¿Está seguro que desea vaciar el carrito?',kind:'ask'})){items=[];refrescarCarrito();estado('¡Carrito vaciado!')}else estado('Operación cancelada.');
+}
+async function finalizar(){
+  if(!items.length)return dialog({title:'Finalizar compra',msg:'El carrito está vacío, no hay compra que finalizar.'});
+  const l=['=== RESUMEN DE COMPRA ===',''].concat(items.map(i=>`${i.producto.nombre.padEnd(14)} x${String(i.cantidad).padEnd(3)} ${('$'+(i.producto.precio*i.cantidad).toFixed(2)).padStart(10)}`),['',`Productos distintos: ${items.length}`,`Artículos totales: ${items.reduce((a,i)=>a+i.cantidad,0)}`,`Total a pagar: ${money(total())}`,'','¡Gracias por su compra!']);
+  await dialog({title:'Finalizar compra',msg:l.join('\n'),pre:true});items=[];refrescarCarrito();estado('Compra finalizada. ¡Gracias!');
+}
+$('#c-buscar').onclick=buscar;$('#c-q').onkeydown=e=>{if(e.key==='Enter')buscar()};$('#c-add').onclick=agregar;$('#c-mod').onclick=modificar;$('#c-del').onclick=eliminarSel;$('#c-delnom').onclick=eliminarNombre;$('#c-vac').onclick=vaciar;$('#c-fin').onclick=finalizar;
+
+/* =================== 3. NAVEGADOR (pilas) =================== */
+const CAP=4;let atras=[],adelante=[],actual='about:blank';
+const pyList=a=>'['+a.map(x=>"'"+x+"'").join(', ')+']';
+function actualizarInfo(){
+  $('#n-act').textContent=actual;$('#n-atr').textContent='pila atras: '+pyList(atras);$('#n-ade').textContent='pila adelante: '+pyList(adelante);
+  const slots=(a,el)=>{let h='';for(let i=0;i<CAP;i++)h+=i<a.length?`<div class="slot full ${i===a.length-1?'top':''}">${esc(a[i])}${i===a.length-1?' <b style="color:var(--accent)">← tope</b>':''}</div>`:'<div class="slot">libre</div>';$(el).innerHTML=h};
+  slots(atras,'#n-satr');slots(adelante,'#n-sade');
+}
+async function visitar(){
+  const u=$('#n-url').value.trim();
+  if(!u||u==='https://')return dialog({title:'error',msg:'URL vacia o invalida',kind:'warn'});
+  if(atras.length>=CAP)return dialog({title:'error',msg:`PILA LLENADA [${CAP}]`,kind:'error'});
+  atras.push(actual);actual=u;adelante=[];$('#n-url').value='https://';actualizarInfo();
+}
+async function back(){if(!atras.length)return dialog({title:'info',msg:'X PILA VACIA'});if(adelante.length<CAP)adelante.push(actual);actual=atras.pop();actualizarInfo()}
+async function forward(){if(!adelante.length)return dialog({title:'info',msg:'X PILA VACIA'});if(atras.length<CAP)atras.push(actual);actual=adelante.pop();actualizarInfo()}
+$('#n-vis').onclick=visitar;$('#n-url').onkeydown=e=>{if(e.key==='Enter')visitar()};$('#n-back').onclick=back;$('#n-fwd').onclick=forward;
+
+/* =================== 4. COLA DE IMPRESIÓN (cola circular) =================== */
+const CAPQ=6,COLORES_PC={1:'#60A5FA',2:'#34D399',3:'#FBBF24',4:'#F87171',5:'#A78BFA'};
+let trabajos=new Array(CAPQ).fill(0),frente=0,cantidad=0;
+const final=()=>(frente+cantidad)%CAPQ,ocupada=p=>((p-frente)%CAPQ+CAPQ)%CAPQ<cantidad;
+const orden=()=>Array.from({length:cantidad},(_,i)=>trabajos[(frente+i)%CAPQ]);
+const registrar=t=>{const l=$('#q-log');l.textContent+=t+'\n';l.scrollTop=l.scrollHeight};
+function actualizarCola(){
+  const vac=cantidad===0,lle=cantidad===CAPQ;
+  $('#q-cells').innerHTML=Array.from({length:CAPQ},(_,i)=>{const o=ocupada(i);return `<div class="qc ${o?'':'free'}" style="${o?'background:'+COLORES_PC[trabajos[i]]:''}">${o?'PC'+trabajos[i]:'libre'}${i===frente&&!vac?'<span class="mk fr">▼ FRENTE</span>':''}${i===final()&&!lle?'<span class="mk fi">▲ FINAL</span>':''}<small>índice ${i}</small></div>`}).join('');
+  const c=$('#q-cont');c.textContent=`Cola de impresión: ${cantidad}/${CAPQ} trabajos`+(vac?'  —  VACÍA':lle?'  —  LLENA':'');c.style.color=vac||lle?'var(--bad)':'';
+  $('#q-orden').textContent=orden().length?orden().map((pc,i)=>`${i+1}. PC${pc}`).join('  →  '):'La cola de impresión está VACÍA';
+}
+async function agregarTrabajo(){if(cantidad===CAPQ){registrar('La cola de impresión está LLENA');actualizarCola();return dialog({title:'Cola llena',msg:'La cola de impresión está LLENA.',kind:'warn'})}
+  const pc=rnd(1,5);trabajos[final()]=pc;cantidad++;registrar(`Trabajo agregado desde PC${pc}.`);actualizarCola()}
+async function imprimirDoc(){if(cantidad===0){registrar('La cola de impresión está VACÍA');actualizarCola();return dialog({title:'Cola vacía',msg:'La cola de impresión está VACÍA.'})}
+  const pc=trabajos[frente];frente=(frente+1)%CAPQ;cantidad--;registrar(`Imprimiendo documento de PC${pc}.`);actualizarCola()}
+function mostrarCola(){registrar(`Cola de impresión: ${cantidad}/${CAPQ} trabajos`);if(!cantidad)registrar('La cola de impresión está VACÍA');else orden().forEach((pc,i)=>registrar(`  ${i+1}. PC${pc}`))}
+$('#q-add').onclick=agregarTrabajo;$('#q-pr').onclick=imprimirDoc;$('#q-show').onclick=mostrarCola;
+$('#q-reset').onclick=()=>{trabajos=new Array(CAPQ).fill(0);frente=0;cantidad=0;$('#q-log').textContent='';actualizarCola()};
+
+/* =================== 5. SISTEMA DE ARCHIVOS (ABB) =================== */
+const DIR='Directorio',ARCH='Archivo';
+const nodo=(nombre,extension,tamano,tipo)=>({nombre,extension,tamano,tipo,izq:null,der:null});
+const comparar=(a,b)=>{a=a.toLowerCase();b=b.toLowerCase();return (a>b)-(a<b)};
+const info=n=>`Nombre: ${n.nombre}\nExtensión: ${n.extension}\nTipo: ${n.tipo}\nTamaño: ${n.tamano} bytes`;
+const linea=n=>`${n.nombre} | ext: ${n.extension} | ${n.tamano} bytes | ${n.tipo}`;
+function validarElemento(nombre,ext,tam,tipo){
+  if(!nombre||!nombre.trim())return 'El nombre del elemento no puede estar vacío.';
+  if(tipo===ARCH){if(!ext||['','-'].includes(ext.trim()))return 'Un archivo debe tener extensión.';if(tam<0)return 'El tamaño de un archivo debe ser mayor o igual a cero.'}
+  else if(!['','-',null].includes(ext))return 'Un directorio no debe tener extensión.';
+  return null;
+}
+let raiz=null,resaltado=null;
+function buscarN(nom){let a=raiz;while(a){const c=comparar(nom,a.nombre);if(c===0)return a;a=c<0?a.izq:a.der}return null}
+function insertar(n){
+  const e=validarElemento(n.nombre,n.extension,n.tamano,n.tipo);if(e)return [false,e];
+  if(buscarN(n.nombre))return [false,'El elemento ya existe.'];
+  let a=raiz;
+  while(true){
+    if(a.tipo===ARCH)return [false,'ERROR: No se puede insertar el elemento.\nUn archivo no puede contener otros elementos.'];
+    if(comparar(n.nombre,a.nombre)<0){if(!a.izq){a.izq=n;return [true,'Elemento insertado correctamente.']}a=a.izq}
+    else{if(!a.der){a.der=n;return [true,'Elemento insertado correctamente.']}a=a.der}
+  }
+}
+function _eliminar(n,nom){
+  if(!n)return null;const c=comparar(nom,n.nombre);
+  if(c<0)n.izq=_eliminar(n.izq,nom);else if(c>0)n.der=_eliminar(n.der,nom);
+  else{ if(!n.izq&&!n.der)return null; if(!n.izq)return n.der; if(!n.der)return n.izq;
+    let s=n.der;while(s.izq)s=s.izq;Object.assign(n,{nombre:s.nombre,extension:s.extension,tamano:s.tamano,tipo:s.tipo});n.der=_eliminar(n.der,s.nombre)}
+  return n;
+}
+function eliminar(nom){
+  if(comparar(nom,raiz.nombre)===0)return [false,'No se puede eliminar el directorio raíz.'];
+  const n=buscarN(nom);if(!n)return [false,'El elemento no existe en el sistema de archivos.'];
+  if(n.tipo===DIR&&(n.izq||n.der))return [false,'El directorio no está vacío. Un directorio solo puede eliminarse si está vacío.'];
+  raiz=_eliminar(raiz,nom);return [true,'Elemento eliminado correctamente.'];
+}
+const recorrer=(tipo)=>{const r=[];const rec=n=>{if(!n)return;if(tipo==='preorden')r.push(n);rec(n.izq);if(tipo==='inorden')r.push(n);rec(n.der);if(tipo==='postorden')r.push(n)};rec(raiz);return r};
+function validarReglas(){
+  const p=[];if(raiz.tipo!==DIR)p.push('La raíz no es un directorio.');const vistos=new Set();
+  const rec=(n,mn,mx)=>{if(!n)return;const k=n.nombre.toLowerCase();if(vistos.has(k))p.push('Nombre duplicado: '+n.nombre);vistos.add(k);
+    if(n.tipo===ARCH&&(n.izq||n.der))p.push(`El archivo '${n.nombre}' tiene hijos.`);const e=validarElemento(n.nombre,n.extension,n.tamano,n.tipo);if(e)p.push(`'${n.nombre}': ${e}`);
+    if(mn!==null&&comparar(n.nombre,mn)<0)p.push(`'${n.nombre}' viola el orden del ABB.`);if(mx!==null&&comparar(n.nombre,mx)>0)p.push(`'${n.nombre}' viola el orden del ABB.`);
+    rec(n.izq,mn,n.nombre);rec(n.der,n.nombre,mx)};
+  rec(raiz,null,null);return p;
+}
+const alog=t=>{const l=$('#a-log');l.textContent+=t+'\n';l.scrollTop=l.scrollHeight};
+function redibujar(){
+  const pos=new Map();let c=0,maxN=0;const rec=(n,lv)=>{if(!n)return;rec(n.izq,lv+1);pos.set(n,[c++,lv]);maxN=Math.max(maxN,lv);rec(n.der,lv+1)};rec(raiz,0);
+  const SX=125,SY=100,M=50,W=110,H=44,w=M*2+c*SX,h=M*2+(maxN+1)*SY,ctr=n=>{const [cc,lv]=pos.get(n);return [M+cc*SX+SX/2,M+lv*SY]};
+  let lines='',boxes='';
+  const d=n=>{if(!n)return;const [x,y]=ctr(n);for(const k of [n.izq,n.der])if(k){const [hx,hy]=ctr(k);lines+=`<line x1="${x}" y1="${y+H/2}" x2="${hx}" y2="${hy-H/2-4}" stroke="#555" marker-end="url(#ah)"/>`}
+    d(n.izq);d(n.der);
+    const hi=resaltado&&comparar(n.nombre,resaltado)===0,col=hi?'#FFE066':n.tipo===DIR?'#9FD3F5':'#F8C9A8',et=n.tipo===DIR?n.nombre:n.nombre+'.'+n.extension;
+    boxes+=`<g data-n="${esc(n.nombre)}" style="cursor:pointer"><rect x="${x-W/2}" y="${y-H/2}" width="${W}" height="${H}" fill="${col}" stroke="#333" stroke-width="${hi?3:1}"/><text x="${x}" y="${y-4}" text-anchor="middle" font-size="13" font-weight="700" fill="#111">${esc(et.length>15?et.slice(0,14)+'…':et)}</text><text x="${x}" y="${y+13}" text-anchor="middle" font-size="11" fill="#333">${n.tipo}</text></g>`};
+  d(raiz);
+  const s=$('#a-svg');s.setAttribute('width',w);s.setAttribute('height',h);s.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  s.innerHTML=`<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#555"/></marker></defs>${lines}${boxes}`;
+}
+$('#a-svg').onclick=e=>{const gN=e.target.closest('g[data-n]');if(!gN)return;const n=buscarN(gN.dataset.n);if(n){$('#a-nom').value=n.nombre;resaltado=n.nombre;redibujar();alog('Seleccionado: '+linea(n))}};
+const nom=()=>$('#a-nom').value.trim();
+async function resultado(ok,msg){alog(msg);if(ok)redibujar();else await dialog({title:'Error',msg,kind:'error'})}
+$('#a-dir').onclick=()=>{const r=insertar(nodo(nom(),'-',0,DIR));if(r[0])resaltado=nom();resultado(...r)};
+$('#a-arch').onclick=async()=>{const ext=$('#a-ext').value.trim().replace(/^\.+/,''),t=$('#a-tam').value.trim();
+  if(!/^-?\d+$/.test(t))return dialog({title:'Error',msg:'Ingresa un tamaño entero válido.',kind:'error'});
+  const r=insertar(nodo(nom(),ext,+t,ARCH));if(r[0])resaltado=nom();resultado(...r)};
+$('#a-bus').onclick=async()=>{const n0=nom();if(!n0)return dialog({title:'Buscar',msg:'Escribe el nombre del elemento.'});const n=buscarN(n0);
+  if(n){resaltado=n.nombre;redibujar();alog('\nElemento encontrado\n'+info(n))}else{resaltado=null;redibujar();alog('El elemento no existe en el sistema de archivos.');dialog({title:'Buscar',msg:'El elemento no existe en el sistema de archivos.'})}};
+$('#a-info').onclick=async()=>{const n=buscarN(nom());if(!n)return dialog({title:'Información',msg:'El elemento no existe en el sistema de archivos.'});resaltado=n.nombre;redibujar();alog('\nInformación del elemento\n'+info(n));dialog({title:'Información del elemento',msg:info(n)})};
+$('#a-del').onclick=async()=>{const n0=nom();if(!n0)return dialog({title:'Eliminar',msg:'Escribe o selecciona el elemento a eliminar.'});
+  if(!await dialog({title:'Eliminar',msg:`¿Eliminar '${n0}'?`,kind:'ask'}))return;const r=eliminar(n0);if(r[0]){resaltado=null;$('#a-nom').value=''}resultado(...r)};
+$('#a-val').onclick=()=>{const p=validarReglas();if(p.length){alog('Se encontraron problemas:');p.forEach(x=>alog(' - '+x));dialog({title:'Validación',msg:p.join('\n'),kind:'warn'})}else{alog('El sistema de archivos cumple todas las reglas.');dialog({title:'Validación',msg:'El sistema de archivos cumple todas las reglas.'})}};
+$$('[data-rec]').forEach(b=>b.onclick=()=>{alog(`\n--- Recorrido ${b.dataset.rec} ---`);recorrer(b.dataset.rec).forEach(n=>alog(linea(n)))});
+function nuevaRaiz(nombre){raiz=nodo(nombre,'-',0,DIR);resaltado=null;$('#a-log').textContent='';alog(`Directorio raíz '${nombre}' creado.`);redibujar()}
+$('#a-new').onclick=async()=>{let n;do{n=await dialog({title:'Directorio raíz',msg:'Nombre del directorio raíz:',input:'Raiz'});if(n===null)return;if(!n.trim())await dialog({title:'Error',msg:'El nombre no puede estar vacío.',kind:'error'})}while(!n.trim());nuevaRaiz(n.trim())};
+// árbol de ejemplo: así se ve funcionando desde que se abre
+nuevaRaiz('Raiz');[['Documentos','-',0,DIR],['Musica','-',0,DIR],['Fotos','-',0,DIR],['Apuntes','pdf',5400,ARCH],['Tarea','txt',1200,ARCH]].forEach(a=>alog(insertar(nodo(...a))[1]));redibujar();
+
+/* =================== 6. RUTA MÁGICA (grafo + Dijkstra) =================== */
+const TXT=`# ============================================================
+# Pueblos Mágicos de Chiapas - Red de carreteras
+# Formato de pueblos : @CLAVE=Nombre completo
+# Formato de carretera: CLAVE_A CLAVE_B distancia_km
+# Las líneas vacías y las que inician con # se ignoran
+# ============================================================
+
+@CdC=Chiapa de Corzo
+@CdD=Comitán de Domínguez
+@COP=Copainalá
+@OE=Ocozocoautla de Espinosa
+@PAL=Palenque
+@SCdC=San Cristóbal de las Casas
+
+CdC COP 84.8
+CdC OE 49
+CdC SCdC 54.1
+CdD SCdC 90.3
+COP OE 83.5
+PAL SCdC 213`;
+const pueblos=new Map(),ady=new Map(),carreteras=[];
+TXT.split('\n').forEach(l=>{l=l.trim();if(!l||l.startsWith('#'))return;
+  if(l.startsWith('@')){const [c,...r]=l.slice(1).split('=');pueblos.set(c.trim(),r.join('=').trim());ady.set(c.trim(),[])}
+  else{const [a,b,km]=l.split(/\s+/);ady.get(a).push([b,+km]);ady.get(b).push([a,+km]);carreteras.push([a,b,+km])}});
+const corto=id=>pueblos.get(id).split(' de ')[0];
+const distancia=(a,b)=>a===b?0:((ady.get(a).find(x=>x[0]===b)||[0,Infinity])[1]);
+const POS={COP:[80,70],OE:[80,240],CdC:[190,155],SCdC:[300,155],CdD:[335,55],PAL:[335,260]};
+let rutaActual=[],pasos=[];
+const ids=[...pueblos.keys()];
+['#g-o','#g-d'].forEach(s=>$(s).innerHTML='<option value="">Selecciona…</option>'+ids.map((id,i)=>`<option value="${id}">${i+1}. ${esc(pueblos.get(id))}</option>`).join(''));
+$('#g-txt').textContent=TXT;
+const enRuta=()=>{const s=new Set();for(let i=0;i+1<rutaActual.length;i++){s.add(rutaActual[i]+'|'+rutaActual[i+1]);s.add(rutaActual[i+1]+'|'+rutaActual[i])}return s};
+function dibujarGrafo(){
+  const er=enRuta();let s='';
+  carreteras.forEach(([a,b,km])=>{const [x1,y1]=POS[a],[x2,y2]=POS[b],m=er.has(a+'|'+b);
+    s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${m?'#F97316':'#9CA3AF'}" stroke-width="${m?5:2}"/>`;
+    const mx=(x1+x2)/2,my=(y1+y2)/2;s+=`<rect x="${mx-20}" y="${my-9}" width="40" height="18" rx="3" fill="#fff" stroke="#D1D5DB"/><text x="${mx}" y="${my+4}" text-anchor="middle" font-size="11" fill="#111">${g(km)}</text>`});
+  ids.forEach(id=>{const [x,y]=POS[id],m=rutaActual.includes(id);
+    s+=`<circle cx="${x}" cy="${y}" r="24" fill="${m?'#F97316':'#4F46E5'}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${id}</text><text x="${x}" y="${y+40}" text-anchor="middle" font-size="12" fill="currentColor">${esc(corto(id))}</text>`});
+  $('#g-svg').innerHTML=s;
+}
+function dibujarMatriz(){const er=enRuta();
+  $('#g-mat').innerHTML='<thead><tr><th></th>'+ids.map(id=>`<th>${id}</th>`).join('')+'</tr></thead><tbody>'+ids.map(p=>`<tr style="cursor:default"><th>${p}</th>`+ids.map(q=>{const d=distancia(p,q);return `<td class="${er.has(p+'|'+q)?'r':p===q||d===Infinity?'d':''}">${d===Infinity?'∞':g(d)}</td>`}).join('')+'</tr>').join('')+'</tbody>'}
+/* cola de prioridad mínima (como heapq) */
+function hpush(h,x){h.push(x);let i=h.length-1;while(i>0){const p=(i-1)>>1;if(lt(h[i],h[p])){[h[i],h[p]]=[h[p],h[i]];i=p}else break}}
+function hpop(h){const t=h[0],e=h.pop();if(h.length){h[0]=e;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<h.length&&lt(h[l],h[m]))m=l;if(r<h.length&&lt(h[r],h[m]))m=r;if(m===i)break;[h[i],h[m]]=[h[m],h[i]];i=m}}return t}
+const lt=(a,b)=>a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1]);
+function dijkstra(o,d){
+  pasos=[];const dist=Object.fromEntries(ids.map(i=>[i,Infinity])),previo={},vis=new Set();dist[o]=0;const cola=[[0,o]];
+  pasos.push(`Distancias iniciales: ${o}=0, resto=∞`);
+  while(cola.length){const [du,u]=hpop(cola);if(vis.has(u))continue;vis.add(u);pasos.push(`Extraer ${u} (d=${g(du)})`);if(u===d)break;
+    for(const [v,w] of ady.get(u))if(du+w<dist[v]){dist[v]=du+w;previo[v]=u;hpush(cola,[dist[v],v]);pasos.push(`   Relajar ${u}→${v}: ${g(dist[v])}`)}}
+  if(dist[d]===Infinity)return {ruta:[],total:Infinity};
+  const ruta=[];let a=d;while(a!==o){ruta.push(a);a=previo[a]}ruta.push(o);ruta.reverse();pasos.push('Ruta óptima: '+ruta.join(' → '));
+  return {ruta,total:dist[d]};
+}
+async function iniciar(){
+  const o=$('#g-o').value,d=$('#g-d').value;
+  if(!o||!d)return dialog({title:'Datos incompletos',msg:'Seleccione un pueblo de ORIGEN y uno de DESTINO.',kind:'warn'});
+  let res;if(o===d){res={ruta:[o],total:0};pasos=['Origen y destino son el mismo pueblo.']}else res=dijkstra(o,d);
+  rutaActual=res.ruta;dibujarGrafo();dibujarMatriz();$('#g-pasos').textContent=pasos.join('\n');
+  const L='='.repeat(38),st=$('#g-state');
+  if(!res.ruta.length){st.textContent='[X] SIN RUTA';st.className='state bad';$('#g-res').textContent=`${L}\n[X] No existe ruta entre esos pueblos.\n${L}`;$('#g-dist').textContent='— km';return}
+  st.textContent='[OK] RUTA ENCONTRADA';st.className='state ok';
+  const tr=[];for(let i=0;i+1<res.ruta.length;i++)tr.push([res.ruta[i],res.ruta[i+1],distancia(res.ruta[i],res.ruta[i+1])]);
+  const an=Math.max(0,...tr.map(t=>corto(t[0]).length));
+  const ls=[L,`Origen : ${corto(o)}`,`Destino: ${corto(d)}`,L,''].concat(tr.map(([a,b,km])=>`${corto(a).padEnd(an)} --(${km.toFixed(1).padStart(5)} km)--> ${corto(b)}`));
+  if(!tr.length)ls.push('(origen = destino, no hay tramos)');
+  ls.push('','Ruta completa:',res.ruta.map(corto).join(' -> '),'',L,`Distancia total: ${res.total.toFixed(1)} km`,L);
+  $('#g-res').textContent=ls.join('\n');$('#g-dist').textContent=res.total.toFixed(1)+' km';
+}
+function nuevaConsulta(){$('#g-o').value='';$('#g-d').value='';rutaActual=[];dibujarGrafo();dibujarMatriz();$('#g-res').textContent='';$('#g-pasos').textContent='';$('#g-state').textContent='Seleccione origen y destino';$('#g-state').className='state';$('#g-dist').textContent='— km'}
+$('#g-calc').onclick=iniciar;$('#g-new').onclick=nuevaConsulta;
+
+/* ---------- estado inicial: cada programa abre ya funcionando ---------- */
+pintarCatalogo();refrescarCarrito();
+actualizarInfo();
+actualizarCola();
+dibujarResistencia(null);calcularColores();generar();
+$('#g-o').value='OE';$('#g-d').value='PAL';iniciar();
+route();
+}
+</script>
+</body>
+</html>
